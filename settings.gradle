@@ -1,0 +1,5 @@
+rootProject.name = 'mdc-context-propagation'
+
+include 'mdc-propagator'
+include 'mdc-server'
+include 'mdc-client'

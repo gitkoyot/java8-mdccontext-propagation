@@ -1,0 +1,12 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mdc-client
+
+server.target.url: http://localhost:8080
+
+logging:
+  level:
+    com.example.mdc: DEBUG

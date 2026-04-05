@@ -1,0 +1,2 @@
+# Profile that disables MDC context propagation hooks.
+# Run with: --spring.profiles.active=nopropagator
