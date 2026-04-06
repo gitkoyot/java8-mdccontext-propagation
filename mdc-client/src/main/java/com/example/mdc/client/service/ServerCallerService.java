@@ -1,6 +1,5 @@
 package com.example.mdc.client.service;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,12 +23,13 @@ public class ServerCallerService {
         String requestId = UUID.randomUUID().toString().substring(0, 8);
         String traceId = "trace-" + UUID.randomUUID().toString().substring(0, 8);
 
-        Map<String, String> mdcMap = new HashMap<>();
-        mdcMap.put(MdcKeys.REQUEST_ID, requestId);
-        mdcMap.put(MdcKeys.TRACE_ID, traceId);
-        MDC.setContextMap(mdcMap);
+        MDC.put(MdcKeys.REQUEST_ID, requestId);
+        MDC.put(MdcKeys.TRACE_ID, traceId);
 
         log.info("[Client] Starting call with requestId={}, traceId={}", requestId, traceId);
+
+        // Capture the full MDC snapshot (all keys, not just ours)
+        Map<String, String> mdcSnapshot = MDC.getCopyOfContextMap();
 
         return webClient.get()
                 .uri("/api/demo")
@@ -43,6 +43,6 @@ public class ServerCallerService {
                             Thread.currentThread().getName(), MDC.get(MdcKeys.REQUEST_ID));
                     return "Client processed: " + body;
                 })
-                .contextWrite(ctx -> ctx.put(MdcKeys.MDC_CONTEXT_MAP, mdcMap));
+                .contextWrite(ctx -> ctx.put(MdcKeys.MDC_CONTEXT_MAP, mdcSnapshot));
     }
 }

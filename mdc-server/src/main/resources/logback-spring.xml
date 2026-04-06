@@ -1,12 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <!-- Standard appender for framework/startup logs -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} [%thread] [requestId=%X{requestId}] [traceId=%X{traceId}] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <logger name="com.example.mdc" level="DEBUG"/>
+    <!-- Application appender: only shows logs that have requestId in MDC.
+         Without MDC propagation, logs from boundedElastic threads are completely suppressed. -->
+    <appender name="TRACED" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="com.example.mdc.propagator.MdcRequiredFilter"/>
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] [requestId=%X{requestId}] [traceId=%X{traceId}] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Application loggers use TRACED appender (requires requestId in MDC) -->
+    <logger name="com.example.mdc.server.controller" level="DEBUG" additivity="false">
+        <appender-ref ref="TRACED"/>
+    </logger>
+    <logger name="com.example.mdc.server.service" level="DEBUG" additivity="false">
+        <appender-ref ref="TRACED"/>
+    </logger>
+    <logger name="com.example.mdc.server.filter" level="DEBUG" additivity="false">
+        <appender-ref ref="TRACED"/>
+    </logger>
+
+    <!-- Propagator config logs go to standard console -->
+    <logger name="com.example.mdc.propagator" level="DEBUG"/>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
